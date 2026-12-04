@@ -18,8 +18,8 @@
 \renewcommand{\arraystretch}{1.25}
 
 \title{Claude Code setup: overview}
-\author{\texttt{\textasciitilde/.claude} @ \texttt{a6f9d83} + uncommitted}
-\date{2026-10-30}
+\author{\texttt{\textasciitilde/.claude} @ \texttt{2dbc5f9} + uncommitted}
+\date{2026-12-04}
 
 \begin{document}
 \maketitle
@@ -129,7 +129,7 @@ statusLine & \p{statusline.sh} & Model $\cdot$ context used $\cdot$ git branch, 
 \toprule
 \textbf{Key} & \textbf{Value} \\
 \midrule
-Model & \p{opus}, effort \p{medium}. \\
+Model & \p{sonnet}; effort per model: \p{opus-5-5} high, \p{sonnet-5-5} medium. \\
 \p{defaultMode} & \p{plan}: every session starts read-only until a plan is approved. \\
 Permissions & \textbf{deny} Read/Edit of secrets (\p{~/.ssh}, \p{~/.gnupg}, keyrings, \p{pwd.txt}, credentials) and
   browser/mail profiles and caches; \textbf{ask} \p{EnterWorktree}, \p{ssh}, \p{scp}, unsandboxed Bash;
@@ -153,7 +153,7 @@ Theme & \p{dark-daltonized}. \\
 \p{reports/} & This report (\p{setup/}) and the sandbox report (\p{sandbox/}). \p{reports/.sync/} (git-ignored): snapshot of the
   setup at the last sync and \p{pending.json}. \\
 \p{backups/} & Copies of files replaced during setup. \\
-\p{.gitignore} & Whitelist: tracks only \p{CLAUDE.md}, \p{settings.json}, \p{agents/}, \p{hooks/}, \p{skills/}
+\p{.gitignore} & Whitelist: tracks only \p{CLAUDE.md}, \p{README.md}, \p{settings.json}, \p{agents/}, \p{hooks/}, \p{skills/}
   (minus \p{synced/}), \p{plans/}, \p{reports/}, \p{.claude/} (minus \p{settings.local.json}). \\
 \p{~/.config/git/ignore} & Global: \p{.claude/worktrees/}, \p{.claude/handoffs/}, \p{.claude/settings.local.json},
   \p{CLAUDE.local.md}. \\
