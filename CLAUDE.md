@@ -9,14 +9,15 @@ Apply this section in project repos, never in `~/.config` or `~/.claude`. Treat 
 - Write map edits by `~/.claude/skills/sync-claude-md/MAP-RULES.md`.
 
 ## Changes
-- Before changing anything (edits, new files, git state, extra workdirs), present a plan and wait for my OK; in plan mode, that plan is the one you submit for approval.
+- Before changing anything (edits, new files, git state, extra workdirs), except a commit or push I asked for, present a plan and wait for my OK; in plan mode, that plan is the one you submit for approval.
   - **Where**: branch and directory (default: current branch, working tree, no commit).
   - **Steps**: `file` → what changes → why, one line each.
   - **Decisions**: every value, default, cut, bound, tolerance, or physics/numerics assumption you pick, with its reason.
   - **Check**: the command that verifies the change. **Docs**: map/README lines that change, if any.
 - After approval, follow the plan; stop and ask before any step or value it does not state.
 - Plans touching more than 3 files: execute in phases; after each phase show `git diff --stat` plus two lines, then wait. For plans touching 5+ files, offer `@plan-critic` before I approve.
-- Work on the current branch in the working tree; branches, worktrees, commits, pushes, stashes and resets happen only when the plan lists them. This overrides skills that commit on their own (e.g. `/implement`).
+- Git: work on the current branch in the working tree. Commit and push only when I ask in words: first say in one line which files, the message and the remote/branch, then run it; stage named paths, never `git add -A`. Every other git state change (branches, worktrees, checkout/switch, pull, fetch, merge, rebase, reset, stash, restore, clean, `git rm`, `--amend`, force push) goes in the plan and still prompts when it runs (`hooks/bash-guard.py`). This overrides skills that commit on their own (e.g. `/implement`).
+- Move or rename files (`mv`, `git mv`) only when I asked or the plan lists it. Delete only with plain `rm`/`rmdir`, never from scripts, `find -exec` or Python, so the deletion prompt fires; paths strictly below `/tmp` don't prompt.
 - Background sessions investigate only: write new files (reports, scratch scripts), and end with findings plus a plan when code should change.
 
 ## Reading
@@ -29,14 +30,15 @@ Apply this section in project repos, never in `~/.config` or `~/.claude`. Treat 
 - Prefer quiet modes: `pytest -q`, `make -s`, `ctest --output-on-failure`, `matlab -batch` (not the desktop).
 
 ## Sandbox
-Bash is sandboxed to the repo plus toolchain dirs; secrets and `/run/user/1000` stay denied whatever I approve.
-- On a sandbox block (EPERM, unreadable path, proxy 403), stop and name the path or host and why the task needs it. Never work around it (copying files into the repo, other tools, other paths).
-- Offer, in this order:
-  1. Session access: the exact `/add-dir <path>` for me to type (opens reads and writes).
-  2. Permanent: an edit adding the path to `sandbox.filesystem.allowRead`/`allowWrite` in the repo's `.claude/settings.local.json`, for me to approve.
-  3. Unsandboxed retry (`dangerouslyDisableSandbox`): only for git remote ops over ssh, or as a last resort I agree to.
-- Edits outside the repo always prompt (`hooks/outside-repo-guard.py`); propose them, don't route around the prompt.
-- Untracked `/dev/null` char devices for dotfiles or `.claude/*` in sandboxed `git status` are sandbox masks, not files: ignore them, and stage named paths, never `git add -A`.
+Bash runs sandboxed: it reads everywhere except the paths denied in `settings.json` (secrets, browser and mail, sockets) and writes only to the repo, `/tmp` and toolchain caches. The file tools follow the same deny list; Edit/Write outside the repo and `/tmp` prompt (`hooks/outside-repo-guard.py`).
+- On a sandbox block (EPERM, unreadable path, a denied directory that looks empty, proxy 403), stop and name the path or host and why the task needs it. Never work around it (copying files, other tools, other paths), and never ask to read a denied path.
+- For writes outside the repo, prefer Edit/Write: they prompt. When Bash must write there, offer in this order:
+  1. Session access: the exact `/add-dir <path>` for me to type.
+  2. Permanent: an `allowWrite` entry in the repo's `.claude/settings.local.json`, for me to approve.
+  3. Unsandboxed retry (`dangerouslyDisableSandbox`) for one command, saying what it will write.
+- `git push`, `git fetch` and `git pull` run outside the sandbox (they need the ssh agent): run them alone, never chained, piped or redirected.
+- If the session-start note says a sandbox dependency is missing, tell me first: Bash is then unsandboxed.
+- Untracked `/dev/null` char devices for dotfiles or `.claude/*` in sandboxed `git status` are sandbox masks, not files: ignore them.
 
 ## Exploration
 Delegate to an Explore subagent only when you expect to read 5+ files you won't edit.

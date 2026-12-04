@@ -5,56 +5,113 @@
   },
   "permissions": {
     "allow": [
-      "Read(~/.claude/**)",
-      "Read(~/.gitconfig)",
-      "Read(~/.condarc)",
-      "Read(~/miniconda3/**)",
-      "Read(~/.conda/**)",
-      "Read(~/.cache/**)",
-      "Read(~/.astropy/**)",
-      "Read(~/.config/matplotlib/**)",
-      "Read(~/.config/git/**)",
-      "Read(~/.ipython/**)",
-      "Read(~/.jupyter/**)",
-      "Read(~/.local/share/jupyter/**)",
-      "Read(~/.Mathematica/**)",
-      "Read(~/.Wolfram/**)",
-      "Read(~/.matlab/**)",
-      "Read(~/.MathWorks/**)",
-      "Read(~/.MATLABConnector/**)",
-      "Read(~/Documents/MATLAB/**)",
-      "Read(~/MATLAB Add-Ons/**)",
-      "Read(~/.texlive2023/**)",
-      "Read(~/.cargo/**)",
-      "Read(~/.rustup/**)",
-      "Read(~/.keras/**)",
-      "Read(~/nltk_data/**)"
+      "Read",
+      "Edit(//tmp/**)",
+      "Bash(git push *)"
     ],
     "deny": [
       "Read(~/.ssh/**)",
       "Read(~/.gnupg/**)",
+      "Read(~/.local/share/keyrings/**)",
+      "Read(~/.pki/**)",
       "Read(~/pwd.txt)",
       "Read(~/.claude/.credentials.json)",
+      "Read(~/.claude.json)",
+      "Read(~/.copilot/**)",
+      "Read(~/.netrc)",
+      "Read(~/.git-credentials)",
+      "Read(~/.config/git/credentials)",
+      "Read(~/.config/gh/**)",
+      "Read(~/.pypirc)",
+      "Read(~/.cargo/credentials)",
+      "Read(~/.cargo/credentials.toml)",
+      "Read(~/.docker/**)",
+      "Read(~/.aws/**)",
+      "Read(~/.kube/**)",
+      "Read(~/.config/gcloud/**)",
       "Read(~/.mozilla/**)",
-      "Read(~/.thunderbird/**)",
-      "Read(~/.local/share/keyrings/**)",
+      "Read(~/.config/mozilla/**)",
+      "Read(~/.config/librewolf/**)",
+      "Read(~/.config/cef_user_data/**)",
+      "Read(~/.config/Electron/**)",
       "Read(~/.cache/mozilla/**)",
       "Read(~/.cache/librewolf/**)",
+      "Read(~/.thunderbird/**)",
+      "Read(~/snap/thunderbird/**)",
+      "Read(~/.config/evolution/**)",
+      "Read(~/.config/aerc/**)",
+      "Read(~/.config/Mailspring/**)",
+      "Read(~/.local/share/evolution/**)",
       "Read(~/.cache/thunderbird/**)",
       "Read(~/.cache/evolution/**)",
       "Read(~/.cache/aerc/**)",
+      "Read(~/.config/rambox/**)",
+      "Read(~/.config/Zulip/**)",
+      "Read(~/.config/remmina/**)",
+      "Read(~/.config/kdeconnect/**)",
+      "Read(~/.config/goa-1.0/**)",
+      "Read(~/.local/share/remmina/**)",
+      "Read(~/.cache/remmina/**)",
+      "Read(~/.cache/org.remmina.Remmina/**)",
+      "Read(~/.zoom/**)",
+      "Read(~/.config/zoomus.conf)",
+      "Read(//run/user/1000/**)",
+      "Read(//run/dbus/system_bus_socket)",
+      "Read(//tmp/.X11-unix/**)",
+      "Read(//tmp/.ICE-unix/**)",
+      "Read(//tmp/.mathworks-1000/**)",
+      "Read(~/.cache/ibus/**)",
       "Edit(~/.ssh/**)",
       "Edit(~/.gnupg/**)",
+      "Edit(~/.local/share/keyrings/**)",
+      "Edit(~/.pki/**)",
       "Edit(~/pwd.txt)",
       "Edit(~/.claude/.credentials.json)",
+      "Edit(~/.claude.json)",
+      "Edit(~/.copilot/**)",
+      "Edit(~/.netrc)",
+      "Edit(~/.git-credentials)",
+      "Edit(~/.config/git/credentials)",
+      "Edit(~/.config/gh/**)",
+      "Edit(~/.pypirc)",
+      "Edit(~/.cargo/credentials)",
+      "Edit(~/.cargo/credentials.toml)",
+      "Edit(~/.docker/**)",
+      "Edit(~/.aws/**)",
+      "Edit(~/.kube/**)",
+      "Edit(~/.config/gcloud/**)",
       "Edit(~/.mozilla/**)",
-      "Edit(~/.thunderbird/**)",
-      "Edit(~/.local/share/keyrings/**)",
+      "Edit(~/.config/mozilla/**)",
+      "Edit(~/.config/librewolf/**)",
+      "Edit(~/.config/cef_user_data/**)",
+      "Edit(~/.config/Electron/**)",
       "Edit(~/.cache/mozilla/**)",
       "Edit(~/.cache/librewolf/**)",
+      "Edit(~/.thunderbird/**)",
+      "Edit(~/snap/thunderbird/**)",
+      "Edit(~/.config/evolution/**)",
+      "Edit(~/.config/aerc/**)",
+      "Edit(~/.config/Mailspring/**)",
+      "Edit(~/.local/share/evolution/**)",
       "Edit(~/.cache/thunderbird/**)",
       "Edit(~/.cache/evolution/**)",
-      "Edit(~/.cache/aerc/**)"
+      "Edit(~/.cache/aerc/**)",
+      "Edit(~/.config/rambox/**)",
+      "Edit(~/.config/Zulip/**)",
+      "Edit(~/.config/remmina/**)",
+      "Edit(~/.config/kdeconnect/**)",
+      "Edit(~/.config/goa-1.0/**)",
+      "Edit(~/.local/share/remmina/**)",
+      "Edit(~/.cache/remmina/**)",
+      "Edit(~/.cache/org.remmina.Remmina/**)",
+      "Edit(~/.zoom/**)",
+      "Edit(~/.config/zoomus.conf)",
+      "Edit(//run/user/1000/**)",
+      "Edit(//run/dbus/system_bus_socket)",
+      "Edit(//tmp/.X11-unix/**)",
+      "Edit(//tmp/.ICE-unix/**)",
+      "Edit(//tmp/.mathworks-1000/**)",
+      "Edit(~/.cache/ibus/**)"
     ],
     "ask": [
       "EnterWorktree",
@@ -64,7 +121,7 @@
     ],
     "defaultMode": "plan"
   },
-  "model": "sonnet",
+  "model": "opus",
   "hooks": {
     "SessionStart": [
       {
@@ -81,7 +138,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash ~/.claude/hooks/sandbox-bootstrap.sh"
+            "command": "bash ~/.claude/hooks/session-check.sh"
           },
           {
             "type": "command",
@@ -106,17 +163,13 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/.claude/hooks/git-guard.py"
+            "command": "python3 ~/.claude/hooks/bash-guard.py"
           }
         ]
       },
       {
         "matcher": "Edit|Write|NotebookEdit",
         "hooks": [
-          {
-            "type": "command",
-            "command": "~/.claude/hooks/bg-guard.py"
-          },
           {
             "type": "command",
             "command": "python3 ~/.claude/hooks/outside-repo-guard.py"
@@ -173,8 +226,7 @@
         "~/.MathWorks",
         "~/.MATLABConnector",
         "~/.texlive2023",
-        "/tmp/MathLink",
-        "/tmp/MathWorks-1000"
+        "/tmp"
       ],
       "denyWrite": [
         "~/.ipython/profile_default/startup",
@@ -198,53 +250,17 @@
         "~/.Mathematica/FrontEnd/init.m",
         "~/.Mathematica/Paclets/Repository",
         "~/.matlab/R2024a/javaclasspath.txt"
-      ],
-      "denyRead": [
-        "~/",
-        "~/.claude/.credentials.json",
-        "/run/user/1000",
-        "/tmp/.X11-unix",
-        "/tmp/.ICE-unix",
-        "/run/dbus/system_bus_socket",
-        "/tmp/.mathworks-1000",
-        "~/.cache/mozilla",
-        "~/.cache/librewolf",
-        "~/.cache/thunderbird",
-        "~/.cache/evolution",
-        "~/.cache/aerc"
-      ],
-      "allowRead": [
-        "~/.claude",
-        "~/.gitconfig",
-        "~/.condarc",
-        "~/miniconda3",
-        "~/.conda",
-        "~/.cache",
-        "~/.astropy",
-        "~/.config/matplotlib",
-        "~/.config/git",
-        "~/.ipython",
-        "~/.jupyter",
-        "~/.local/share/jupyter",
-        "~/.Mathematica",
-        "~/.Wolfram",
-        "~/.matlab",
-        "~/.MathWorks",
-        "~/.MATLABConnector",
-        "~/Documents/MATLAB",
-        "~/MATLAB Add-Ons",
-        "~/.texlive2023",
-        "~/.cargo",
-        "~/.rustup",
-        "~/.keras",
-        "~/nltk_data"
       ]
     },
-    "excludedCommands": []
+    "excludedCommands": [
+      "git push *",
+      "git fetch *",
+      "git pull *"
+    ]
   },
   "modelSettings": {
     "claude-opus-5-5": {
-      "effortLevel": "high"
+      "effortLevel": "medium"
     },
     "claude-sonnet-5-5": {
       "effortLevel": "medium"

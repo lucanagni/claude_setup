@@ -7,7 +7,7 @@ Clone into `~/.claude` (back up an existing one first):
 
     git clone <remote> ~/.claude
 
-Requires `bash`, `python3` and `git`. To rebuild the reports you also need Graphviz (`dot`) and `latexmk`.
+Requires `bash`, `python3`, `git` and `jq`; the Bash sandbox needs `bubblewrap` and `socat` (`sudo apt install bubblewrap socat`; without them Bash runs unsandboxed, and `session-check.sh` says so). To rebuild the reports you also need Graphviz (`dot`) and `latexmk`.
 
 ## What's here
 | Path | Purpose |
@@ -24,12 +24,15 @@ Requires `bash`, `python3` and `git`. To rebuild the reports you also need Graph
 | Hook | Event | Does |
 |---|---|---|
 | `map-status.sh` | SessionStart | Warns when a repo has no CLAUDE.md map, or source files moved since it was verified |
-| `sandbox-bootstrap.sh` | SessionStart | Gives each repo sandbox read access to itself via `.claude/settings.local.json` |
+| `session-check.sh` | SessionStart | Warns when a sandbox dependency is missing or the session started in `~` or `/`; keeps `.claude/settings.local.json` out of each repo's git |
 | `setup-changes.py` | SessionStart, Stop | Tracks setup changes the reports don't cover yet |
-| `git-guard.py` | PreToolUse (Bash, Agent) | Forces a prompt before creating, moving or deleting branches/worktrees |
-| `bg-guard.py` | PreToolUse (Edit/Write) | Background jobs may only write new files, not edit existing ones |
-| `outside-repo-guard.py` | PreToolUse (Edit/Write) | Prompts for edits outside the repo or to files that can run code |
+| `bash-guard.py` | PreToolUse (Bash, Agent) | git allowlist (state changes prompt), checked no-prompt `git push`, prompts for deletions outside `/tmp` and worktree agents |
+| `outside-repo-guard.py` | PreToolUse (Edit/Write) | Prompts for edits outside the repo and `/tmp`, or to files that can run code |
 | `statusline.sh` | status line | Model · context used · git branch (flags linked worktrees) |
+
+Sandbox notes:
+- Choosing "don't ask again" on an Edit prompt saves an `Edit(...)` allow rule, which also widens what sandboxed Bash can write. Prefer one-time approvals outside the repo.
+- The gram editor sockets (`~/.cache/gram`, `~/.local/share/gram`) stay reachable from the sandbox on purpose.
 
 ### Skills
 | Command | Does |

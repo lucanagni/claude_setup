@@ -26,11 +26,12 @@ doesn't tell you what a piece does (a new skill's SKILL.md, a new hook's docstri
 - A change you can't place in the reports, or whose purpose you can't tell from the files: leave it out and report it.
 
 ## Build and check
-In each edited dir:
+From `~/.claude`, for each edited report (paths are repo-relative, so cwd doesn't matter):
 ```
-dot -Tpdf <name>.dot -o <name>.pdf && dot -Tsvg <name>.dot -o <name>.svg
-latexmk -pdf -interaction=nonstopmode -silent <name>.tex > "$TMPDIR/latex.log" 2>&1; grep -niE '^!|overfull|undefined' <name>.log
-latexmk -c -silent <name>.tex; rm -f *.fls *.fdb_latexmk
+dot -Tpdf reports/<dir>/<name>.dot -o reports/<dir>/<name>.pdf && dot -Tsvg reports/<dir>/<name>.dot -o reports/<dir>/<name>.svg
+latexmk -cd -pdf -interaction=nonstopmode -silent reports/<dir>/<name>.tex > "$TMPDIR/latex.log" 2>&1; grep -niE '^!|overfull|undefined' reports/<dir>/<name>.log
+latexmk -cd -c -silent -e '$clean_ext .= " fls fdb_latexmk"' reports/<dir>/<name>.tex
+ls reports/<dir>   # only .tex .dot .pdf .svg may remain
 ```
 Fix errors and overfull boxes. After a .dot edit render `dot -Tpng -Gdpi=70 <name>.dot -o "$TMPDIR/<name>.png"` and look
 at it: no overlapping clusters, no crossing edges added.

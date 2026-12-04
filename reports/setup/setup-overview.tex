@@ -2,7 +2,7 @@
 \usepackage[T1]{fontenc}
 \usepackage[a4paper,margin=1.8cm]{geometry}
 \usepackage{xcolor,booktabs,tabularx,array,enumitem,graphicx}
-\usepackage[hyphens]{url}
+\usepackage[hyphens,obeyspaces,spaces]{url}
 \usepackage[colorlinks=true,linkcolor=black,urlcolor=black]{hyperref}
 
 \definecolor{blk}{HTML}{C0392B}
@@ -18,14 +18,14 @@
 \renewcommand{\arraystretch}{1.25}
 
 \title{Claude Code setup: overview}
-\author{\texttt{\textasciitilde/.claude} @ \texttt{2dbc5f9} + uncommitted}
+\author{\texttt{\textasciitilde/.claude} @ \texttt{2105349} + uncommitted}
 \date{2026-12-04}
 
 \begin{document}
 \maketitle
 
 \noindent\textbf{Goal.} Claude works the way a careful collaborator would: it plans and waits for approval before any
-change, never creates branches or worktrees by surprise, keeps a terse map of each repo current, and leaves handoff
+change, never changes git state or deletes files by surprise, keeps a terse map of each repo current, and leaves handoff
 notes so a fresh session can resume. This report shows the pieces that make that happen; the sandbox has its own
 report in \p{../sandbox/sandbox-structure.pdf}.
 
@@ -49,13 +49,16 @@ Global instructions loaded in every session.
 \midrule
 Project map & Each repo has a terse \p{CLAUDE.md} map; trust it, flag it when stale, edit it by
   \p{skills/sync-claude-md/MAP-RULES.md}. Never applied in \p{~/.claude} itself. & \HOOK\ \p{map-status.sh} + \RULE \\
-Changes & Plan first (Where / Steps / Decisions / Check / Docs) and wait for OK; every chosen value listed;
-  $>$3 files in phases; 5+ files: offer \p{@plan-critic}; no branch, commit, push, stash unless planned. &
-  \HARN\ plan mode + \HOOK\ \p{git-guard.py} + \RULE \\
+Changes & Plan first (Where / Steps / Decisions / Check / Docs) and wait for OK, except a commit or push asked for in words
+  (one line first: files, message, remote/branch; named paths only); every chosen value listed;
+  $>$3 files in phases; 5+ files: offer \p{@plan-critic}; other git state changes planned and still prompted; move/rename
+  only when asked; delete with plain \p{rm}/\p{rmdir} (prompts outside \p{/tmp}); background sessions only write new files. &
+  \HARN\ plan mode + \HOOK\ \p{bash-guard.py} + \RULE \\
 Reading & Skip generated and vendored files; in large files \p{grep -n}, then read a window. & \RULE \\
 Commands & Narrowest check first, full suite once; noisy output to a log, then \p{tail}/\p{grep}; quiet modes. & \RULE \\
-Sandbox & On a block, stop and name the path or host; offer \p{/add-dir}, then a settings edit,
-  then an unsandboxed retry. Never work around it. & \HARN\ sandbox + \HOOK\ \p{outside-repo-guard.py} \\
+Sandbox & On a block, stop and name the path or host; never ask to read a denied path. For writes outside the repo prefer
+  Edit/Write; else offer \p{/add-dir}, then a settings edit, then one unsandboxed command. \p{git push/fetch/pull} run
+  unsandboxed, alone. Tell Luca first if a sandbox dependency is missing. Never work around a block. & \HARN\ sandbox + \HOOK\ \p{outside-repo-guard.py} \\
 Exploration & Explore subagent only when 5+ files would be read and not edited. & \RULE \\
 Replies & Answer first, no preamble; after changes close in 1--3 lines. & \RULE \\
 \bottomrule
@@ -110,16 +113,17 @@ Scripts in \p{hooks/}, wired in \p{settings.json}. A PreToolUse hook can let a c
 \midrule
 SessionStart (startup, clear) & \p{map-status.sh} & Tells Claude when the repo has no map, or when $\ge$3 source files or any
   manifest changed since the map's verified commit. \\
-SessionStart (startup, resume, clear) & \p{sandbox-bootstrap.sh} & Adds the repo to \p{allowRead} in its
-  \p{.claude/settings.local.json} (the sandbox denies \p{~/} by default) and keeps that file out of git. \\
+SessionStart (startup, resume, clear) & \p{session-check.sh} & Warns when \p{bwrap} or \p{socat} is missing (Bash then runs
+  unsandboxed) and when the session starts in \p{~} or \p{/}; keeps the repo's \p{.claude/settings.local.json} out of git. \\
 SessionStart (startup, resume, clear), Stop & \p{setup-changes.py} & In \p{~/.claude} only: compares the setup files with the
   snapshot of the last report sync and writes the difference to \p{reports/.sync/pending.json}. \\
-PreToolUse (Bash, Agent) & \p{git-guard.py} & Forces a prompt before creating, moving or deleting a branch or worktree,
-  and for Agent \p{isolation: worktree}. \\
-PreToolUse (Edit, Write, NotebookEdit) & \p{bg-guard.py} & In a background job (\p{$CLAUDE_JOB_DIR} set): denies edits to
-  existing files outside the job dir, temp dirs and memory. New files stay allowed. \\
-PreToolUse (Edit, Write, NotebookEdit) & \p{outside-repo-guard.py} & Forces a prompt for edits outside the repo, inside
-  \p{.git/}, or to Claude's own hooks, settings, skills, agents, \p{CLAUDE.md}. \\
+PreToolUse (Bash, Agent) & \p{bash-guard.py} & Git is an allowlist: read-only queries, \p{add}, \p{mv}, \p{commit} (not \p{--amend})
+  and a plain \p{git push} run free; every other git subcommand prompts. Prompts for deletions (\p{rm}, \p{find -delete},
+  \p{git rm}, \dots) unless strictly below \p{/tmp}, for risky pushes, for every command in a session started in \p{~} or \p{/},
+  and for Agent \p{isolation: worktree}. Fails closed. \\
+PreToolUse (Edit, Write, NotebookEdit) & \p{outside-repo-guard.py} & Forces a prompt for edits outside the project (git root of
+  \p{$CLAUDE_PROJECT_DIR}; free: \p{/tmp}, memory, plans), inside \p{.git/}, or to Claude's own hooks, settings, skills, agents,
+  \p{CLAUDE.md}. Fails closed. \\
 statusLine & \p{statusline.sh} & Model $\cdot$ context used $\cdot$ git branch, flagged inside a linked worktree, and in \p{~/.claude} when the reports are stale (\p{pending.json} exists). \\
 \bottomrule
 \end{tabularx}
@@ -129,12 +133,12 @@ statusLine & \p{statusline.sh} & Model $\cdot$ context used $\cdot$ git branch, 
 \toprule
 \textbf{Key} & \textbf{Value} \\
 \midrule
-Model & \p{sonnet}; effort per model: \p{opus-5-5} high, \p{sonnet-5-5} medium. \\
+Model & \p{opus}; effort per model: \p{opus-5-5} and \p{sonnet-5-5} medium. \\
 \p{defaultMode} & \p{plan}: every session starts read-only until a plan is approved. \\
 Permissions & \textbf{deny} Read/Edit of secrets (\p{~/.ssh}, \p{~/.gnupg}, keyrings, \p{pwd.txt}, credentials) and
   browser/mail profiles and caches; \textbf{ask} \p{EnterWorktree}, \p{ssh}, \p{scp}, unsandboxed Bash;
-  \textbf{allow} reads of toolchain dirs (conda, caches, Jupyter, Mathematica, MATLAB, TeX, Rust, \dots). \\
-Sandbox & Bubblewrap around Bash, network allow-list, no escape without a prompt. Full rules:
+  \textbf{allow} \p{Read} (everything not denied), \p{Edit} in \p{/tmp}, \p{git push}. \\
+Sandbox & Bubblewrap around Bash, network allow-list, \p{git push/fetch/pull} excluded (run unsandboxed), no other escape without a prompt. Full rules:
   \p{../sandbox/sandbox-structure.pdf}. \\
 Env & \p{CONDA_PKGS_DIRS}, \p{PIP_CACHE_DIR} in \p{~/.cache} (writable inside the sandbox). \\
 Plugins & \p{mattpocock-skills}. \\
