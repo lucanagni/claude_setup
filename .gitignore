@@ -1,6 +1,7 @@
 /*
 !/.gitignore
 !/CLAUDE.md
+!/README.md
 !/settings.json
 !/agents/
 !/hooks/
@@ -11,3 +12,4 @@
 !/reports/
 /reports/.sync/
 /.claude/settings.local.json
+/skills/.trash/
